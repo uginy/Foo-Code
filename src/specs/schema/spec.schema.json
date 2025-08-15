@@ -1,0 +1,185 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "Roo Code Spec",
+	"description": "Schema for workspace specification documents used by Roo Code (Specs + Steering flow).",
+	"type": "object",
+	"required": ["id", "title", "schemaVersion", "phase", "requirements"],
+	"additionalProperties": false,
+	"properties": {
+		"id": {
+			"type": "string",
+			"description": "Unique identifier for the spec (e.g. spec-001)."
+		},
+		"title": {
+			"type": "string",
+			"description": "Human readable title of the spec."
+		},
+		"description": {
+			"type": "string",
+			"description": "Optional longer description / context for the spec."
+		},
+		"schemaVersion": {
+			"type": "string",
+			"description": "Version of the spec schema this document conforms to (e.g. 1.0)."
+		},
+		"phase": {
+			"type": "string",
+			"enum": ["requirements", "design", "implementation"],
+			"description": "Current phase of the spec workflow."
+		},
+		"meta": {
+			"type": "object",
+			"description": "Arbitrary metadata (createdBy, createdAt, labels, etc.).",
+			"additionalProperties": true
+		},
+		"requirements": {
+			"type": "array",
+			"description": "List of requirements for this spec. Each requirement should have an id for traceability.",
+			"items": {
+				"type": "object",
+				"required": ["id", "title", "status"],
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "Unique id for the requirement within the spec (e.g. r1)."
+					},
+					"title": {
+						"type": "string",
+						"description": "Short title of the requirement."
+					},
+					"description": {
+						"type": "string",
+						"description": "Detailed description of the requirement."
+					},
+					"status": {
+						"type": "string",
+						"enum": ["todo", "in-progress", "done"],
+						"description": "Status of the requirement."
+					},
+					"priority": {
+						"type": "string",
+						"enum": ["low", "medium", "high"],
+						"default": "medium"
+					},
+					"acceptanceCriteria": {
+						"type": "array",
+						"items": { "type": "string" },
+						"description": "Optional list of acceptance criteria for the requirement."
+					},
+					"metadata": {
+						"type": "object",
+						"description": "Free-form metadata for integrations/tools.",
+						"additionalProperties": true
+					},
+					"linkedTasks": {
+						"type": "array",
+						"items": { "type": "string" },
+						"description": "Optional array of task ids generated from this requirement."
+					}
+				}
+			}
+		},
+		"design": {
+			"type": "array",
+			"description": "Design artifacts (high-level notes, diagrams references, decisions).",
+			"items": {
+				"type": "object",
+				"additionalProperties": true,
+				"properties": {
+					"id": { "type": "string" },
+					"title": { "type": "string" },
+					"description": { "type": "string" },
+					"references": {
+						"type": "array",
+						"items": { "type": "string" }
+					},
+					"metadata": { "type": "object", "additionalProperties": true }
+				}
+			}
+		},
+		"tasks": {
+			"type": "array",
+			"description": "Tasks produced for implementation phase. Each task may reference a source requirement.",
+			"items": {
+				"$ref": "#/definitions/task"
+			}
+		},
+		"links": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"rel": { "type": "string" },
+					"href": { "type": "string" },
+					"title": { "type": "string" }
+				},
+				"required": ["rel", "href"]
+			},
+			"description": "Optional external links (e.g. design docs, tickets)."
+		},
+		"updatedAt": {
+			"type": "string",
+			"format": "date-time"
+		},
+		"createdAt": {
+			"type": "string",
+			"format": "date-time"
+		}
+	},
+	"definitions": {
+		"task": {
+			"type": "object",
+			"required": ["id", "title", "status"],
+			"additionalProperties": false,
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Unique task id (e.g. t1)."
+				},
+				"title": {
+					"type": "string",
+					"description": "Short task title."
+				},
+				"description": {
+					"type": "string",
+					"description": "Detailed instructions for the task."
+				},
+				"status": {
+					"type": "string",
+					"enum": ["todo", "in-progress", "done"],
+					"description": "Task status."
+				},
+				"assignees": {
+					"type": "array",
+					"items": { "type": "string" },
+					"description": "Optional list of assignee identifiers (e.g. usernames)."
+				},
+				"estimate": {
+					"type": "string",
+					"description": "Optional estimate (e.g. 2h, 1d)."
+				},
+				"labels": {
+					"type": "array",
+					"items": { "type": "string" }
+				},
+				"source": {
+					"type": "object",
+					"description": "Origin metadata linking task back to spec/requirement.",
+					"properties": {
+						"specId": { "type": "string" },
+						"requirementId": { "type": "string" }
+					},
+					"required": ["specId"]
+				},
+				"metadata": {
+					"type": "object",
+					"description": "Provider/tool specific metadata (e.g., issue id in tracker).",
+					"additionalProperties": true
+				},
+				"createdAt": { "type": "string", "format": "date-time" },
+				"updatedAt": { "type": "string", "format": "date-time" }
+			}
+		}
+	}
+}

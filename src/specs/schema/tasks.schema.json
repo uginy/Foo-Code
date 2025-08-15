@@ -1,0 +1,112 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "Roo Code Tasks Schema",
+	"description": "Schema for an array of tasks produced by the Specs generator. The top-level document is an array of task objects.",
+	"type": "array",
+	"items": {
+		"$ref": "#/definitions/task"
+	},
+	"definitions": {
+		"task": {
+			"type": "object",
+			"title": "Task",
+			"description": "A single implementation task derived from a spec requirement.",
+			"additionalProperties": false,
+			"required": ["id", "title", "status"],
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Unique task identifier (e.g. t1, task-123)."
+				},
+				"title": {
+					"type": "string",
+					"description": "Short human-readable title of the task."
+				},
+				"description": {
+					"type": "string",
+					"description": "Detailed instructions or context for the task."
+				},
+				"status": {
+					"type": "string",
+					"enum": ["todo", "in-progress", "done"],
+					"description": "Current status of the task."
+				},
+				"assignees": {
+					"type": "array",
+					"description": "Optional list of assignee identifiers (usernames, emails, etc.).",
+					"items": {
+						"type": "string"
+					},
+					"uniqueItems": true
+				},
+				"estimate": {
+					"type": "string",
+					"description": "Optional time estimate (e.g. '2h', '1d')."
+				},
+				"labels": {
+					"type": "array",
+					"description": "Optional tags or labels associated with the task.",
+					"items": {
+						"type": "string"
+					},
+					"uniqueItems": true
+				},
+				"source": {
+					"type": "object",
+					"description": "Metadata linking this task back to the originating spec and requirement.",
+					"required": ["specId"],
+					"additionalProperties": false,
+					"properties": {
+						"specId": {
+							"type": "string",
+							"description": "ID of the spec that produced this task."
+						},
+						"requirementId": {
+							"type": "string",
+							"description": "ID of the requirement within the spec that this task implements."
+						}
+					}
+				},
+				"metadata": {
+					"type": "object",
+					"description": "Provider or tool-specific metadata (issue ids, external tracker references, etc.).",
+					"additionalProperties": true
+				},
+				"createdAt": {
+					"type": "string",
+					"format": "date-time",
+					"description": "ISO 8601 timestamp when the task was created."
+				},
+				"updatedAt": {
+					"type": "string",
+					"format": "date-time",
+					"description": "ISO 8601 timestamp when the task was last updated."
+				}
+			}
+		}
+	},
+	"examples": [
+		[
+			{
+				"id": "t1",
+				"title": "Implement autosave every 5s",
+				"description": "Add background autosave that writes buffer to temporary storage every 5 seconds. Ensure no UI interruption and debounce on rapid edits.",
+				"status": "todo",
+				"assignees": ["alice"],
+				"estimate": "4h",
+				"labels": ["feature", "editor"],
+				"source": { "specId": "spec-001", "requirementId": "r1" },
+				"createdAt": "2025-08-15T12:00:00Z"
+			},
+			{
+				"id": "t2",
+				"title": "Add user preference for autosave toggle",
+				"description": "Expose a setting `editor.autosave.enabled` defaulting to true and a UI toggle in settings.",
+				"status": "todo",
+				"labels": ["settings"],
+				"source": { "specId": "spec-001", "requirementId": "r2" },
+				"createdAt": "2025-08-15T12:05:00Z"
+			}
+		]
+	]
+}

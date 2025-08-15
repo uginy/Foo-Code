@@ -1,0 +1,114 @@
+# Generate Tasks Template for Roo Code Specs
+#
+# Purpose:
+# - Compose a prompt that instructs the LLM to convert a specification requirement (or set of requirements)
+#   into a concise, actionable list of implementation tasks.
+# - Apply workspace-level steering rules and privacy constraints.
+# - Require the model to return strictly machine-parseable JSON that conforms to the project's tasks schema.
+#
+# Usage:
+# - Replace placeholders enclosed in double curly braces with runtime values:
+#     {{STEERING_RULES}}      - Optional high-priority rules (human-readable list/text).
+#     {{SYSTEM_PROMPT}}       - Default system instructions (short).
+#     {{SPEC_SUMMARY}}        - Trimmed summary of the spec / requirement(s). Must NOT include large source code blocks when neverSendCode=true.
+#     {{INSTRUCTION}}         - Specific user instruction or variation (e.g., \"Generate tasks for implementation phase\").
+#     {{CONSTRAINTS}}         - Optional constraints (max tasks, format requirements).
+#     {{NEVER_SEND_CODE}}     - boolean: 'true' or 'false' (string) — if 'true', do not include source code or large diffs in prompts or outputs.
+#     {{TASKS_SCHEMA_HINT}}   - Short, human-readable hint about required output fields (title, description, id, status, source).
+#
+# Output requirement:
+# - The model MUST return ONLY JSON text (no surrounding commentary).
+# - The JSON must be an array of task objects matching the repo's tasks schema.
+# - Example minimal task object:
+#     {
+#       "id": "t1",
+#       "title": "Short actionable title",
+#       "description": "Steps to implement, acceptance criteria, notes",
+#       "status": "todo",
+#       "estimate": "4h",
+#       "assignees": [],
+#       "labels": ["feature"],
+#       "source": { "specId": "spec-001", "requirementId": "r1" },
+#       "metadata": {}
+#     }
+#
+# Validation guidance for the model:
+# - If you can, validate your output internally to ensure it's valid JSON and matches the required fields.
+# - If validation fails, output a single JSON object describing the error using this format:
+#     { "error": "validation_failed", "details": "... human-friendly details ..." }
+#
+# Strict formatting rules for the model:
+# 1. OUTPUT MUST BE JSON only. No markdown fences, no explanatory text, no annotations.
+# 2. RETURN an array of task objects (even if empty array: []) or a single error object as described above.
+# 3. Each task must include a `source` field linking back to the originating spec: { "specId": "<id>", "requirementId": "<id>" }.
+# 4. Respect steering rules; obey privacy constraints ({{NEVER_SEND_CODE}}).
+# 5. Max tasks and length constraints must be honored if provided in {{CONSTRAINTS}}.
+#
+# Prompt composition (order):
+# 1) Steering rules
+# 2) System prompt
+# 3) Spec summary (trimmed)
+# 4) User instruction + constraints
+# 5) Output format and validation instructions
+#
+# Final composed prompt template (this text will be concatenated by runtime in the given order):
+#
+# ----- BEGIN PROMPT -----
+# Steering rules (workspace):
+{{STEERING_RULES}}
+#
+# System:
+{{SYSTEM_PROMPT}}
+#
+# Spec summary (trimmed):
+{{SPEC_SUMMARY}}
+#
+# Instruction:
+{{INSTRUCTION}}
+#
+# Constraints:
+{{CONSTRAINTS}}
+#
+# Privacy:
+Never include full source code, file contents, or large diffs in your output or prompts if {{NEVER_SEND_CODE}} is true.
+#
+# Output format:
+Return a JSON array of task objects only. Each object MUST include at least:
+- id (string): unique task id (short, human-friendly)
+- title (string): short actionable title
+- description (string): one or more implementation steps and acceptance criteria
+- status (string): one of \"todo\", \"in-progress\", \"done\"
+- source (object): { \"specId\": \"<spec-id>\", \"requirementId\": \"<requirement-id>\" }
+Optional: estimate, assignees (array), labels (array), metadata (object), createdAt/updatedAt (ISO).
+{{TASKS_SCHEMA_HINT}}
+#
+# Validation note:
+If you cannot produce valid JSON matching these constraints, return:
+{ "error": "validation_failed", "details": "<explain what prevented valid output>" }
+#
+# Examples (for model reference only; DO NOT output these examples in final response):
+# Valid output example:
+# [
+#   {
+#     "id": "t1",
+#     "title": "Implement autosave scheduler",
+#     "description": "Add a background scheduler that triggers a debounced save every 5s. Ensure atomic writes and non-blocking UI.",
+#     "status": "todo",
+#     "estimate": "4h",
+#     "assignees": ["alice"],
+#     "labels": ["feature","editor"],
+#     "source": { "specId": "spec-001", "requirementId": "r1" }
+#   }
+# ]
+#
+# ----- END PROMPT -----
+#
+# Runtime implementer notes:
+# - At runtime, compose finalPrompt by inserting the placeholders above in the prescribed order and trimming the spec summary
+#   to respect token limits (use {{CONSTRAINTS}} like max characters or sentences).
+# - Call the configured ApiHandler with system role text (if supported by provider) and the composed prompt as the user message.
+# - After receiving a response, parse JSON and validate against tasks.schema.json. On validation errors, issue a clarifying retry prompt
+#   that tells the model exactly which fields are missing or which types are incorrect, then re-parse.
+# - If repeated retries fail, surface the error to the user with the validation error details and do not perform auto-creating actions.
+#
+# End of template.

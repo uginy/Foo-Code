@@ -1,0 +1,83 @@
+{
+	"id": "spec-001",
+	"title": "Autosave Editor Feature",
+	"description": "Add a robust autosave feature to the editor that persists unsaved buffer state periodically and provides a user-facing setting to enable/disable autosave.",
+	"schemaVersion": "1.0",
+	"phase": "requirements",
+	"createdAt": "2025-08-15T12:00:00Z",
+	"updatedAt": "2025-08-15T12:00:00Z",
+	"meta": {
+		"createdBy": "example-user",
+		"labels": ["editor", "autosave"],
+		"steeringPath": ".roocode/steering.json"
+	},
+	"requirements": [
+		{
+			"id": "r1",
+			"title": "Autosave buffer every 5 seconds",
+			"description": "Periodically persist the active editor buffer to a temporary location every 5 seconds when the buffer is dirty. Ensure the operation does not block the UI and recovers content after a crash.",
+			"status": "todo",
+			"priority": "high",
+			"acceptanceCriteria": [
+				"Editor remains responsive during saves",
+				"Content recovers correctly after a crash",
+				"Saves are debounced on rapid edits to avoid excessive I/O"
+			],
+			"linkedTasks": []
+		},
+		{
+			"id": "r2",
+			"title": "Expose autosave toggle in settings",
+			"description": "Provide a user setting `editor.autosave.enabled` defaulting to true and a UI control in the settings panel to enable/disable autosave.",
+			"status": "todo",
+			"priority": "medium",
+			"acceptanceCriteria": [
+				"Setting persists between restarts",
+				"UI toggle reflects current setting and can enable/disable autosave immediately"
+			],
+			"linkedTasks": []
+		}
+	],
+	"design": [
+		{
+			"id": "d1",
+			"title": "Atomic write + debounce strategy",
+			"description": "Implement atomic save using write-to-temp-file + rename to avoid partial writes. Use a debounce window (e.g., 1-2s) to coalesce rapid edits before persisting.",
+			"references": ["docs/design-autosave.md"],
+			"metadata": {}
+		}
+	],
+	"tasks": [
+		{
+			"id": "t1",
+			"title": "Implement autosave scheduler",
+			"description": "Add background scheduler that triggers an autosave every 5 seconds when the buffer is dirty. Implement debounce logic and atomic write strategy described in design.",
+			"status": "todo",
+			"assignees": ["alice"],
+			"estimate": "4h",
+			"labels": ["feature", "editor"],
+			"source": {
+				"specId": "spec-001",
+				"requirementId": "r1"
+			},
+			"metadata": {},
+			"createdAt": "2025-08-15T12:10:00Z",
+			"updatedAt": "2025-08-15T12:10:00Z"
+		},
+		{
+			"id": "t2",
+			"title": "Add autosave setting and UI toggle",
+			"description": "Expose configuration `editor.autosave.enabled` defaulting to true and add the toggle to the settings UI. Ensure immediate effect when toggled.",
+			"status": "todo",
+			"assignees": [],
+			"labels": ["settings"],
+			"source": {
+				"specId": "spec-001",
+				"requirementId": "r2"
+			},
+			"metadata": {},
+			"createdAt": "2025-08-15T12:15:00Z",
+			"updatedAt": "2025-08-15T12:15:00Z"
+		}
+	]
+}

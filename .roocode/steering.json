@@ -1,0 +1,92 @@
+{
+	"version": 1,
+	"name": "Workspace Steering (example)",
+	"description": "Workspace-level steering rules and defaults applied to spec → task generation.",
+	"defaultSystemPrompt": "You are Roo Code assistant. Convert specification requirements into concrete, testable implementation tasks. Be concise, actionable, and include metadata linking tasks to the originating requirement.",
+	"rules": [
+		{
+			"id": "r_concise",
+			"level": "high",
+			"description": "Produce at most 8 tasks for a single requirement and make each task concise (title <= 80 chars, description <= 600 chars)."
+		},
+		{
+			"id": "r_no_source_code",
+			"level": "critical",
+			"description": "Do NOT include full source code, large code snippets, or proprietary file contents in prompts or generated tasks when `roocode.specs.privacy.neverSendCode` is true."
+		},
+		{
+			"id": "r_traceability",
+			"level": "medium",
+			"description": "Every generated task must include `source: { specId, requirementId }` in its metadata."
+		},
+		{
+			"id": "r_format",
+			"level": "medium",
+			"description": "Return tasks as JSON array matching workspace `tasks.schema.json`. If the output does not validate, reply with an error object explaining mismatches."
+		},
+		{
+			"id": "r_language",
+			"level": "informational",
+			"description": "Prefer English for task titles and descriptions unless the spec explicitly requests another language."
+		},
+		{
+			"id": "r_security",
+			"level": "high",
+			"description": "Avoid suggesting actions that require elevated privileges (e.g., altering production infra) without explicit confirmation and safety steps."
+		}
+	],
+	"constraints": {
+		"maxTasksPerRequirement": 8,
+		"minTasksPerRequirement": 1,
+		"trimSpecContextToCharacters": 4000,
+		"trimSpecContextToSentences": 30,
+		"neverSendCodeByDefault": true
+	},
+	"promptComposition": {
+		"order": [
+			"steeringRules",
+			"defaultSystemPrompt",
+			"specContextSummary",
+			"userInstruction"
+		],
+		"specContextSummaryRules": {
+			"include": [
+				"requirement.id",
+				"requirement.title",
+				"requirement.description",
+				"requirement.acceptanceCriteria"
+			],
+			"exclude": ["fullFileContents", "largePatchDiffs"],
+			"maxCharacters": 1200
+		}
+	},
+	"hooks": {
+		"onSpecCreate": [
+			{
+				"id": "create_github_issue_example",
+				"action": "create_github_issue",
+				"enabled": false,
+				"description": "Create a GitHub issue from a spec (requires GH token in Secret Storage). Disabled by default; enabled by workspace owner.",
+				"defaults": {
+					"repo": "owner/repo",
+					"labels": ["spec", "review"],
+					"assignees": []
+				}
+			}
+		],
+		"onSpecUpdate": [],
+		"onSpecDelete": []
+	},
+	"examples": {
+		"recommendationsForPrompt": [
+			"Steering: Be succinct: produce 3–6 tasks.",
+			"System: You are Roo Code assistant specialized in producing implementation tasks.",
+			"Spec summary: r1: Autosave every 5s — persist buffer without blocking UI."
+		]
+	},
+	"meta": {
+		"createdBy": "example-user",
+		"createdAt": "2025-08-15T12:00:00Z",
+		"notes": "This is a workspace example. Tweak rules and hook settings to match your org policies."
+	}
+}
